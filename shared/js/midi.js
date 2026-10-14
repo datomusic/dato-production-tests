@@ -50,14 +50,25 @@ let statusElement = null;
 let identified = null;
 let started = false;
 
+// Linux (ALSA) always has a "Midi Through" port that echoes whatever is sent to
+// it back on its input. Our probe for the other instrument would come back as
+// that instrument's "reply" and the page would keep switching. Skip it.
+const isLoopback = port => /midi through/i.test(port.name ?? '');
+
+// Other loopbacks (virtual ports, an interface's MIDI thru) echo too: a SysEx
+// identical to one we sent is our own request, never a reply (replies always
+// differ from their request). Requests are a small fixed set, so this stays small.
+const sentSysEx = new Set();
+
 /** Send a raw MIDI message (e.g. a complete F0 … F7 SysEx) to every connected output. */
 export function sendMessage(msg) {
   if (!midiAccess) return;
   for (const output of midiAccess.outputs.values()) {
     // Sending on a disconnected port throws InvalidStateError; skip stale ports
-    if (output.state !== 'connected') continue;
+    if (output.state !== 'connected' || isLoopback(output)) continue;
     output.send(msg);
   }
+  if (msg[0] === 0xF0) sentSysEx.add(msg.join(','));
 }
 
 // After a hot-plug the input port reports 'connected' before the output port
@@ -133,11 +144,12 @@ export async function initMIDI(statusEl, deviceProfile, others = []) {
 
   function attachInputs() {
     let count = 0;
-    for (const input of midiAccess.inputs.values()) {
+    const inputs = [...midiAccess.inputs.values()].filter(i => !isLoopback(i));
+    for (const input of inputs) {
       input.onmidimessage = onMessage;
       count++;
     }
-    const names = [...midiAccess.inputs.values()].map(i => i.name).join(', ');
+    const names = inputs.map(i => i.name).join(', ');
     if (count > 0) {
       deviceName = names;
       updateConnectedStatus();
@@ -153,6 +165,7 @@ export async function initMIDI(statusEl, deviceProfile, others = []) {
 
   midiAccess.onstatechange = (e) => {
     const port = e.port;
+    if (isLoopback(port)) return;
     if (port.type === 'output') {
       // Output port came up after the input: (re)send the initial requests now
       if (port.state === 'connected' && deviceName && !identified) onConnected();
@@ -222,6 +235,7 @@ function onMessage(e) {
   const time = e.timeStamp;
 
   if (status === 0xF0) {
+    if (sentSysEx.has(e.data.join(','))) return; // our own request, echoed
     onSysEx(e.data);
     return;
   }
