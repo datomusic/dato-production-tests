@@ -17,7 +17,7 @@ IDs produced (the contract with js/controls.js):
   slider-release, slider-freq, slider-wave                   (<g>: handle)
   slider-release-track, slider-freq-track, slider-wave-track
   key-0 … key-9     (<g>: rim + .key-face), left to right
-  step-1 … step-8   clockwise from top left (unverified against firmware order)
+  step-1 … step-8   clockwise from the right one of the top pair (confirmed on hardware)
   play-outer, play-ring, play-icon
   arrow-down (left), arrow-up (right)
 """
@@ -127,14 +127,14 @@ def annotate(src, dst):
         out.append(el)
         i += 1
 
-    # Keys left to right; steps clockwise from top left around the play button
+    # Keys left to right; steps clockwise around the play button, step-1 = right of the top pair
     for n, (_, g) in enumerate(sorted(keys, key=lambda k: k[0])):
         g.set('id', f'key-{n}')
     import math
     cx, cy = PLAY_CENTER
     def clockwise(el):
         a = math.atan2(num(el, 'cy') - cy, num(el, 'cx') - cx)  # screen coords: y down
-        return (a + math.pi / 2 + math.radians(30)) % (2 * math.pi)  # start just left of top
+        return (a + math.pi / 2) % (2 * math.pi)  # 0 at top, so the right one of the top pair comes first
     for n, el in enumerate(sorted(steps, key=clockwise)):
         el.set('id', f'step-{n + 1}')
 

@@ -163,14 +163,14 @@
 <path d="M1071.5 1812.5C1078.13 1812.5 1083.5 1817.87 1083.5 1824.5V1916.5C1083.5 1935.83 1067.83 1951.5 1048.5 1951.5C1029.17 1951.5 1013.5 1935.83 1013.5 1916.5V1824.5C1013.5 1817.87 1018.87 1812.5 1025.5 1812.5H1071.5Z" fill="black" class="key-face" />
 </g><g class="control key" id="key-0"><path d="M294.5 1801.5C305.546 1801.5 314.5 1810.45 314.5 1821.5V1912.5C314.5 1913.18 314.466 1913.84 314.4 1914.5C314.464 1915.49 314.5 1916.49 314.5 1917.5C314.5 1942.91 293.905 1963.5 268.5 1963.5C243.095 1963.5 222.5 1942.91 222.5 1917.5C222.5 1916.49 222.535 1915.49 222.599 1914.5C222.533 1913.84 222.5 1913.17 222.5 1912.5V1821.5C222.5 1810.45 231.454 1801.5 242.5 1801.5H294.5Z" fill="#D9D9D9" />
 <path d="M291.5 1812.5C298.127 1812.5 303.5 1817.87 303.5 1824.5V1916.5C303.5 1935.83 287.83 1951.5 268.5 1951.5C249.17 1951.5 233.5 1935.83 233.5 1916.5V1824.5C233.5 1817.87 238.873 1812.5 245.5 1812.5H291.5Z" fill="black" class="key-face" />
-</g><circle cx="738.5" cy="1330.5" r="55" fill="#D9D9D9" class="control step" id="step-8" />
-<circle cx="1178.5" cy="1330.5" r="55" fill="#D9D9D9" class="control step" id="step-3" />
-<circle cx="738.5" cy="1513.5" r="55" fill="#D9D9D9" class="control step" id="step-7" />
-<circle cx="867.5" cy="1202.5" r="55" fill="#D9D9D9" class="control step" id="step-1" />
-<circle cx="867.5" cy="1642.5" r="55" fill="#D9D9D9" class="control step" id="step-6" />
-<circle cx="1049.5" cy="1202.5" r="55" fill="#D9D9D9" class="control step" id="step-2" />
-<circle cx="1049.5" cy="1642.5" r="55" fill="#D9D9D9" class="control step" id="step-5" />
-<circle cx="1178.5" cy="1513.5" r="55" fill="#D9D9D9" class="control step" id="step-4" />
+</g><circle cx="738.5" cy="1330.5" r="55" fill="#D9D9D9" class="control step" id="step-7" />
+<circle cx="1178.5" cy="1330.5" r="55" fill="#D9D9D9" class="control step" id="step-2" />
+<circle cx="738.5" cy="1513.5" r="55" fill="#D9D9D9" class="control step" id="step-6" />
+<circle cx="867.5" cy="1202.5" r="55" fill="#D9D9D9" class="control step" id="step-8" />
+<circle cx="867.5" cy="1642.5" r="55" fill="#D9D9D9" class="control step" id="step-5" />
+<circle cx="1049.5" cy="1202.5" r="55" fill="#D9D9D9" class="control step" id="step-1" />
+<circle cx="1049.5" cy="1642.5" r="55" fill="#D9D9D9" class="control step" id="step-4" />
+<circle cx="1178.5" cy="1513.5" r="55" fill="#D9D9D9" class="control step" id="step-3" />
 <circle cx="958.5" cy="1422.5" r="100" fill="#D9D9D9" id="play-outer" class="control play" />
 <path d="M942.5 1406.86V1438.28C942.5 1441.74 945.273 1444.5 948.739 1444.5C949.778 1444.5 950.818 1444.15 951.858 1443.81L979.239 1428.27C982.358 1426.54 983.398 1422.74 981.665 1419.64C980.972 1418.6 980.279 1417.91 979.239 1417.22L951.858 1401.33C949.085 1399.61 944.926 1400.64 943.193 1403.75C942.847 1404.79 942.5 1405.82 942.5 1406.86Z" fill="black" id="play-icon" />
 <circle cx="958.5" cy="1422.5" r="72" stroke="black" stroke-width="6" id="play-ring" />
