@@ -85,6 +85,17 @@
 .test.done { background: var(--color-green); color: #fff; }
 .test.failed { background: var(--color-red); color: #fff; }
 
+/* A button in a test row, e.g. Reflash on a failed sample check. */
+.test-action {
+  font: inherit;
+  color: var(--color-red);
+  background: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 0 var(--space-m);
+  cursor: pointer;
+}
+
 /* Rest zone: the window the control must be left in, drawn as a faint band behind the cursor */
 .test.has-rest::before {
   content: '';

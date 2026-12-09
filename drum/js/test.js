@@ -8,7 +8,7 @@
  */
 
 import { createTestRunner, setElState, REST_CENTER, REST_LOW } from '../../shared/js/test-runner.js';
-import { DRUM, pausePolling, resumePolling } from './device.js';
+import { DRUM, pausePolling, resumePolling, rebootToBootloader } from './device.js';
 import { downloadSample, cancelDump } from './sds.js';
 import { initVisualizer } from './visualizer.js';
 import { initTone, setToneCC, muteTone } from './tone.js';
@@ -50,7 +50,10 @@ const FINAL_PATTERN = { 1: [0], 2: [4], 3: [], 4: [2, 6] };
  *   'samples'  — runs by itself once the firmware has answered: downloads every
  *                factory sample over SDS (sds.js) and passes when each one matches
  *                samples/factory-kit.json. Takes about 7 s, during which the DRUM
- *                ignores its controls, so it comes first.
+ *                ignores its controls, so it comes first. On failure the row offers
+ *                Reflash: the DRUM reboots into BOOTSEL, where drum-firmware's
+ *                tools/DRUM.command (running on the bench) flashes the factory
+ *                image; the DRUM then reconnects and the test starts over.
  */
 const TESTS = [
   { id: 'firmware',  label: 'Firmware version', type: 'firmware' },
@@ -130,15 +133,36 @@ const notesPassed = (t, m) =>
 // Slot results of the 'samples' test that are failures, with their label.
 const SAMPLE_FAILURES = { unreadable: 'missing or unreadable', wrong: 'wrong' };
 
+const REFLASH_MESSAGE = 'Reflashing — DRUM.command flashes it, then the test starts over';
+
 const samplesFailed = m => m.error !== null || Object.values(m.results).some(r => r in SAMPLE_FAILURES);
 
 const TYPES = {
   samples: {
-    init: () => ({ total: 0, results: {}, error: null, done: false }),
+    init: () => ({ total: 0, results: {}, error: null, done: false, reflashing: false }),
     passed: (t, m) => m.done && !samplesFailed(m),
     fill: (t, m) => [0, m.total ? Object.keys(m.results).length / m.total : 0],
-    render: (t, m, li) => li.classList.toggle('failed', samplesFailed(m)),
+    render: (t, m, li) => {
+      const failed = samplesFailed(m);
+      li.classList.toggle('failed', failed);
+      let button = li.querySelector('.test-action');
+      if (failed && !m.reflashing && !button) {
+        button = document.createElement('button');
+        button.className = 'test-action';
+        button.textContent = 'Reflash';
+        button.addEventListener('click', () => {
+          m.reflashing = true;
+          button.remove();
+          m.detailEl.textContent = REFLASH_MESSAGE;
+          rebootToBootloader();
+        });
+        li.querySelector('.test-row').append(button);
+      } else if (button && (!failed || m.reflashing)) {
+        button.remove();
+      }
+    },
     detail: (t, m) => {
+      if (m.reflashing) return REFLASH_MESSAGE;
       if (m.error) return m.error;
       if (!m.total) return '';
       const checked = Object.keys(m.results).length;
