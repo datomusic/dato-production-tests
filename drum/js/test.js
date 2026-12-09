@@ -47,10 +47,10 @@ const FINAL_PATTERN = { 1: [0], 2: [4], 3: [], 4: [2, 6] };
  *                ≥ PAD_VELOCITY_MIN (i.e. struck on the drum pad, not the sequencer)
  *   'sequencer' — passes once every one of the 32 steps has been seen both on and off,
  *                and the sequencer is left in FINAL_PATTERN
- *   'samples'  — runs by itself once the firmware has answered: downloads every
- *                factory sample over SDS (sds.js) and passes when each one matches
- *                samples/factory-kit.json. Takes about 7 s, during which the DRUM
- *                ignores its controls, so it comes first. On failure the row offers
+ *   'samples'  — the operator presses Check once the firmware has answered: downloads
+ *                every factory sample over SDS (sds.js) and passes when each one
+ *                matches samples/factory-kit.json. Takes about 7 s, during which the
+ *                DRUM ignores its controls. On failure the row offers
  *                Reflash: the DRUM reboots into BOOTSEL, where drum-firmware's
  *                tools/DRUM.command (running on the bench) flashes the factory
  *                image; the DRUM then reconnects and the test starts over.
@@ -135,36 +135,50 @@ const SAMPLE_FAILURES = { unreadable: 'missing or unreadable', wrong: 'wrong' };
 
 const REFLASH_MESSAGE = 'Reflashing — DRUM.command flashes it, then the test starts over';
 
+// Starts the sample check on the connected DRUM; set by start().
+let startSampleCheck = null;
+
+/** The button a 'samples' row offers: 'check', 'reflash' or none. */
+function sampleAction(m) {
+  if (m.reflashing) return null;
+  if (samplesFailed(m)) return m.done || m.error ? 'reflash' : null;
+  return m.ready && !m.started ? 'check' : null;
+}
+
 const samplesFailed = m => m.error !== null || Object.values(m.results).some(r => r in SAMPLE_FAILURES);
 
 const TYPES = {
   samples: {
-    init: () => ({ total: 0, results: {}, error: null, done: false, reflashing: false }),
+    init: () => ({ ready: false, started: false, total: 0, results: {}, error: null, done: false, reflashing: false }),
     passed: (t, m) => m.done && !samplesFailed(m),
     fill: (t, m) => [0, m.total ? Object.keys(m.results).length / m.total : 0],
     render: (t, m, li) => {
-      const failed = samplesFailed(m);
-      li.classList.toggle('failed', failed);
+      li.classList.toggle('failed', samplesFailed(m));
+      const action = sampleAction(m);
       let button = li.querySelector('.test-action');
-      if (failed && !m.reflashing && !button) {
-        button = document.createElement('button');
-        button.className = 'test-action';
-        button.textContent = 'Reflash';
-        button.addEventListener('click', () => {
+      if (button && button.dataset.action !== action) button.remove();
+      if (!action || (button && button.dataset.action === action)) return;
+      button = document.createElement('button');
+      button.className = 'test-action';
+      button.dataset.action = action;
+      button.textContent = action === 'check' ? 'Check' : 'Reflash';
+      button.addEventListener('click', () => {
+        button.remove();
+        if (action === 'check') {
+          startSampleCheck?.();
+        } else {
           m.reflashing = true;
-          button.remove();
           m.detailEl.textContent = REFLASH_MESSAGE;
           rebootToBootloader();
-        });
-        li.querySelector('.test-row').append(button);
-      } else if (button && (!failed || m.reflashing)) {
-        button.remove();
-      }
+        }
+      });
+      li.querySelector('.test-row').append(button);
     },
     detail: (t, m) => {
       if (m.reflashing) return REFLASH_MESSAGE;
       if (m.error) return m.error;
-      if (!m.total) return '';
+      if (!m.started) return m.ready ? 'press Check (about 7 s, hands off)' : '';
+      if (!m.total) return 'checking — hands off';
       const checked = Object.keys(m.results).length;
       const parts = [`${checked} / ${m.total}${m.done && !samplesFailed(m) ? ' ✓' : ''}`];
       for (const [result, label] of Object.entries(SAMPLE_FAILURES)) {
@@ -279,13 +293,15 @@ async function sha256(bytes) {
 }
 
 /**
- * Download and check every factory sample, once per connection. `signal`
+ * Download and check every factory sample. `signal`
  * aborts when the DRUM is unplugged (or another one plugged in); the check
  * then stops without touching the next connection's DRUM or test state.
  */
 async function checkSamples(runner, signal) {
   const isCurrent = () => !signal.aborted;
   const state = () => runner.each('samples').map(([, m]) => m);
+  for (const m of state()) m.started = true;
+  runner.render();
   pausePolling();
   try {
     const kit = await loadFactoryKit();
@@ -334,21 +350,20 @@ function start({ statusEl, listEl, visualizationEl }) {
     if (e.detail.cc === TONE_PITCH_CC) setToneCC(e.detail.value);
   });
 
-  // One sample check per connection, started once the firmware has answered.
+  // The sample check is started with the row's Check button, once the
+  // firmware has answered; unplugging aborts it.
   let connection = new AbortController();
-  let checked = false;
   const nextConnection = () => {
     connection.abort();
     connection = new AbortController();
-    checked = false;
   };
   document.addEventListener('midi-connected', nextConnection);
   document.addEventListener('midi-disconnected', nextConnection);
   document.addEventListener('midi-firmware-version', () => {
-    if (checked) return;
-    checked = true;
-    checkSamples(runner, connection.signal);
+    for (const [, m] of runner.each('samples')) m.ready = true;
+    runner.render();
   });
+  startSampleCheck = () => checkSamples(runner, connection.signal);
 
   document.addEventListener('midi-note-on', e => {
     const { note, velocity } = e.detail;

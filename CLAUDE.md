@@ -44,7 +44,7 @@ The source SVGs have no semantic IDs (and are gitignored — `*.svg`).
 
 ## DRUM sample check
 
-The `samples` test runs by itself once the DRUM has answered the version request: `drum/js/sds.js` downloads every factory sample over MIDI SDS and `drum/js/test.js` compares it with `drum/samples/factory-kit.json` (length and SHA-256 per slot). The DRUM reads the files through the same path it plays them from and cancels the dump for a missing or unreadable file, so this catches boards whose samples are gone even when their flash verified. It takes about 7 s; the DRUM ignores its controls meanwhile, so it is the first test. SHA-256 needs a secure context (https or localhost).
+The `samples` test is started by the operator with its row's **Check** button, which appears once the DRUM has answered the version request: `drum/js/sds.js` downloads every factory sample over MIDI SDS and `drum/js/test.js` compares it with `drum/samples/factory-kit.json` (length and SHA-256 per slot). The DRUM reads the files through the same path it plays them from and cancels the dump for a missing or unreadable file, so this catches boards whose samples are gone even when their flash verified. It takes about 7 s; the DRUM ignores its controls meanwhile. SHA-256 needs a secure context (https or localhost).
 
 A failed row offers **Reflash**: it reboots the DRUM into BOOTSEL (SysEx RebootBootloader), so it shows up as DRUMBOOT and drum-firmware's `tools/DRUM.command`, running on the same bench, flashes the factory image. The DRUM then reconnects and the test starts over. Without DRUM.command running, the DRUM stays in BOOTSEL.
 
