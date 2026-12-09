@@ -131,7 +131,7 @@ const notesPassed = (t, m) =>
   m.notes.every(n => m.heard[n.note]) && m.up && m.down && (!t.rest || m.last === t.rest);
 
 // Slot results of the 'samples' test that are failures, with their label.
-const SAMPLE_FAILURES = { unreadable: 'missing or unreadable', wrong: 'wrong' };
+const SAMPLE_FAILURES = { unreadable: 'unreadable', wrong: 'wrong' };
 
 const REFLASH_MESSAGE = 'Reflashing — DRUM.command flashes it, then the test starts over';
 
@@ -145,6 +145,8 @@ function sampleAction(m) {
   return m.ready && !m.started ? 'check' : null;
 }
 
+const failedSlots = (m, result) => Object.keys(m.results).filter(slot => m.results[slot] === result);
+
 const samplesFailed = m => m.error !== null || Object.values(m.results).some(r => r in SAMPLE_FAILURES);
 
 const TYPES = {
@@ -154,6 +156,12 @@ const TYPES = {
     fill: (t, m) => [0, m.total ? Object.keys(m.results).length / m.total : 0],
     render: (t, m, li) => {
       li.classList.toggle('failed', samplesFailed(m));
+      // The slot numbers do not fit the row; hover the row to see them.
+      li.title = Object.entries(SAMPLE_FAILURES)
+        .map(([result, label]) => [label, failedSlots(m, result)])
+        .filter(([, slots]) => slots.length)
+        .map(([label, slots]) => `${label}: slots ${slots.join(', ')}`)
+        .join('\n');
       const action = sampleAction(m);
       let button = li.querySelector('.test-action');
       if (button && button.dataset.action !== action) button.remove();
@@ -182,8 +190,8 @@ const TYPES = {
       const checked = Object.keys(m.results).length;
       const parts = [`${checked} / ${m.total}${m.done && !samplesFailed(m) ? ' ✓' : ''}`];
       for (const [result, label] of Object.entries(SAMPLE_FAILURES)) {
-        const slots = Object.keys(m.results).filter(slot => m.results[slot] === result);
-        if (slots.length) parts.push(`${slots.length} ${label}: ${slots.join(', ')}`);
+        const count = failedSlots(m, result).length;
+        if (count) parts.push(`${count} ${label}`);
       }
       if (!m.done && !samplesFailed(m)) parts.push('checking — hands off');
       return parts.join('   ·   ');
@@ -317,7 +325,11 @@ async function checkSamples(runner, signal) {
       for (const m of state()) m.results[slot] = result;
       runner.render();
     }
-    for (const m of state()) m.done = true;
+    for (const m of state()) {
+      m.done = true;
+      const bad = Object.entries(m.results).filter(([, r]) => r !== 'ok');
+      if (bad.length) console.warn('sample check: bad slots', Object.fromEntries(bad));
+    }
   } catch (err) {
     if (!isCurrent()) return;
     console.error('sample check:', err);

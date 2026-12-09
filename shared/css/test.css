@@ -87,6 +87,7 @@
 
 /* A button in a test row, e.g. Reflash on a failed sample check. */
 .test-action {
+  flex: none;
   font: inherit;
   color: var(--color-red);
   background: #fff;
