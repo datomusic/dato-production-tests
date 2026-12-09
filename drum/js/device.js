@@ -26,6 +26,8 @@ export const SETTING_SLIDER_MODE  = 0x02;
 const SEQUENCER_POLL_INTERVAL_MS = 200;
 
 let pollTimer = null;
+let connected = false;
+let pollPaused = false;
 
 function send(bytes) {
   sendMessage([...SYSEX_HEADER, ...bytes, 0xF7]);
@@ -62,6 +64,17 @@ function stopPolling() {
   }
 }
 
+/** Hold the sequencer state poll, e.g. while a sample dump runs. */
+export function pausePolling() {
+  pollPaused = true;
+  stopPolling();
+}
+
+export function resumePolling() {
+  pollPaused = false;
+  if (connected) startPolling();
+}
+
 // Firmware version payload may be an ASCII string ("v0.2.0") or 3 raw bytes
 // (major, minor, patch) — handle both.
 function decodeVersion(payload) {
@@ -92,10 +105,13 @@ export const DRUM = {
   onConnected() {
     getSetting(SETTING_MIDI_CHANNEL);
     getSetting(SETTING_SLIDER_MODE);
-    startPolling();
+    connected = true;
+    if (!pollPaused) startPolling();
   },
 
   onDisconnected() {
+    connected = false;
+    pollPaused = false;
     stopPolling();
   },
 

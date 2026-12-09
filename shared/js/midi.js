@@ -16,6 +16,8 @@
  *   'midi-connected'        detail: { name }
  *   'midi-disconnected'     detail: { name }
  *   'midi-other-device'     detail: { id, name }  one of the other profiles answered instead
+ *   'midi-sds'              detail: { data }  a universal non-realtime SysEx (F0 7E …),
+ *                           e.g. a MIDI Sample Dump Standard message
  * `time` is the message's DOMHighResTimeStamp (ms). Device profiles dispatch
  * their own SysEx-derived events through dispatch().
  *
@@ -57,7 +59,8 @@ const isLoopback = port => /midi through/i.test(port.name ?? '');
 
 // Other loopbacks (virtual ports, an interface's MIDI thru) echo too: a SysEx
 // identical to one we sent is our own request, never a reply (replies always
-// differ from their request). Requests are a small fixed set, so this stays small.
+// differ from their request). Requests are a small fixed set, plus SDS
+// handshakes (ACK/NAK per packet number, so a few hundred at most).
 const sentSysEx = new Set();
 
 /** Send a raw MIDI message (e.g. a complete F0 … F7 SysEx) to every connected output. */
@@ -236,6 +239,10 @@ function onMessage(e) {
 
   if (status === 0xF0) {
     if (sentSysEx.has(e.data.join(','))) return; // our own request, echoed
+    if (e.data[1] === 0x7E) {
+      dispatch('midi-sds', { data: e.data });
+      return;
+    }
     onSysEx(e.data);
     return;
   }

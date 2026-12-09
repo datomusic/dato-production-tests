@@ -83,6 +83,7 @@
 }
 
 .test.done { background: var(--color-green); color: #fff; }
+.test.failed { background: var(--color-red); color: #fff; }
 
 /* Rest zone: the window the control must be left in, drawn as a faint band behind the cursor */
 .test.has-rest::before {

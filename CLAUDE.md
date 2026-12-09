@@ -28,7 +28,7 @@ No build step and no framework. One folder per instrument (`drum/`, `duo/`) plus
 
 **Autodetect:** the test page passes the other instrument's profile to `initMIDI` as well (or `null` plus both, when only detecting). On connect both firmware version requests go out; the dialect of the reply identifies the device. The page's own profile only runs `onConnected()` once its device has answered (or the retries run out); if the other one answers, `midi-other-device` fires and the page reloads with that `?device`. Switching by reload means no teardown: every module registers its listeners once and for good, and the instruments' CSS (global selectors like `.button`, `#play-outer`) never meets in one document.
 
-**`shared/js/test-runner.js`** is the production test list: one row per test, fill band, rest zone, cursor, pass "punch", faceplate state classes (`.test-idle/.test-active/.test-done`). Built-in test types: `firmware`, `serial`, `cc`. Instruments add their own types as hook objects (see the header comment) — the DRUM adds `notes`, `pad`, `sequencer`; the DUO adds `accent`, `keys`, `transpose`, `play`.
+**`shared/js/test-runner.js`** is the production test list: one row per test, fill band, rest zone, cursor, pass "punch", faceplate state classes (`.test-idle/.test-active/.test-done`). Built-in test types: `firmware`, `serial`, `cc`. Instruments add their own types as hook objects (see the header comment) — the DRUM adds `samples`, `notes`, `pad`, `sequencer`; the DUO adds `accent`, `keys`, `transpose`, `play`.
 
 **`shared/js/faceplate.js`** `applyCC(ctrl, value)` moves a knob/slider/button described in an instrument's `controls.js`.
 
@@ -41,6 +41,16 @@ No build step and no framework. One folder per instrument (`drum/`, `duo/`) plus
 The source SVGs have no semantic IDs (and are gitignored — `*.svg`).
 - DUO: `python3 duo/annotate-svg.py` reads `duo/duo-faceplate.svg` and writes `duo/faceplate.svg`.
 - DRUM: `python3 drum/annotate-svg.py <source.svg>` writes `drum/faceplate.svg` and inlines it into `drum/index.html`.
+
+## DRUM sample check
+
+The `samples` test runs by itself once the DRUM has answered the version request: `drum/js/sds.js` downloads every factory sample over MIDI SDS and `drum/js/test.js` compares it with `drum/samples/factory-kit.json` (length and SHA-256 per slot). The DRUM reads the files through the same path it plays them from and cancels the dump for a missing or unreadable file, so this catches boards whose samples are gone even when their flash verified. It takes about 7 s; the DRUM ignores its controls meanwhile, so it is the first test. SHA-256 needs a secure context (https or localhost).
+
+`factory-kit.json` is generated from drum-firmware, the samples' source of truth. When the factory kit changes there, regenerate it:
+
+```bash
+python3 drum/samples/make-factory-kit-json.py   # reads ../drum-firmware
+```
 
 ## DUO specifics
 
