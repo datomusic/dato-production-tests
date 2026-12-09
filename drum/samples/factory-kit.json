@@ -1,0 +1,165 @@
+{
+  "source": "drum-firmware samples/factory_kit at 7f8cc850",
+  "slots": {
+    "30": {
+      "name": "30_kick_disco",
+      "bytes": 19688,
+      "sha256": "d3548bf3d56baa634b79c40bf07e67fb4802e5f69db266ea2b37d33591e71442"
+    },
+    "31": {
+      "name": "31_kick_pattern",
+      "bytes": 30652,
+      "sha256": "ea844035b3fff499b97f38b6f672859658b42f45e12ee0734a7897c4b21a1241"
+    },
+    "32": {
+      "name": "32_kick_big",
+      "bytes": 10152,
+      "sha256": "93ce8bc9fcbb00fbe4e4531d2409c71f5c39996906fe6fa4df1c0037df5a4e6e"
+    },
+    "33": {
+      "name": "33_kick_cr78",
+      "bytes": 25594,
+      "sha256": "84621e19e7b4e63eb539a8118658bb711df53cca27912dd1a5829fbc474c6818"
+    },
+    "34": {
+      "name": "34_kick_808_long",
+      "bytes": 44124,
+      "sha256": "d5fb9b1a97e1cd0c7e47367f400c9e45d7bcb252082d78cb30c7ff9a4ad07ce2"
+    },
+    "35": {
+      "name": "35_kick_gabber",
+      "bytes": 32058,
+      "sha256": "fe48477f1c033ee24561ff930acdbef794301f1a13f7ecf74b242aa4f652b39a"
+    },
+    "36": {
+      "name": "36_kick_808",
+      "bytes": 38760,
+      "sha256": "8108dd3832fe017f172c8530134b3e7baa0889d3a51634954aa421a1678e7305"
+    },
+    "37": {
+      "name": "37_kick_deep",
+      "bytes": 25336,
+      "sha256": "969b625c200922b112b3dc9fef37d05af421f3c27744f8d17fd1d8f3e72183b9"
+    },
+    "38": {
+      "name": "38_snare_cr78",
+      "bytes": 6118,
+      "sha256": "ead2e2b8faf0463f482a97c5ec53962641cbf837dac8b844fc2bd4377bbc6897"
+    },
+    "39": {
+      "name": "39_snare_808",
+      "bytes": 24998,
+      "sha256": "337b13a2a8b78767e47005f64c52e5b4bf34f8326ec543c7eeb09c626ef4cce7"
+    },
+    "40": {
+      "name": "40_snare_disco",
+      "bytes": 11960,
+      "sha256": "0902eb0687a348b8a6c1695456d6c1793b23cf4f94948b82629f340dfed8396e"
+    },
+    "41": {
+      "name": "41_snare_straw",
+      "bytes": 20854,
+      "sha256": "c9375c0b1c534cfeff5bc2c89f8c11d10b057905c563bf8cda62ab1557e51b1e"
+    },
+    "42": {
+      "name": "42_snare_garage",
+      "bytes": 14088,
+      "sha256": "f8bb8c41865153ccc5c56cceaefa168a34f4b9b77195c6636490945e541327cc"
+    },
+    "43": {
+      "name": "43_snare_heimzap",
+      "bytes": 6556,
+      "sha256": "0a036b53a4f2783db19b16729984c16eef36e45071256346608b8d7e40132e3d"
+    },
+    "44": {
+      "name": "44_snare_machine",
+      "bytes": 14480,
+      "sha256": "e81d1957bab7da6ec38dd22be340432e8ef0a799a51bce744d68050604e0daa0"
+    },
+    "45": {
+      "name": "45_snare_backbone",
+      "bytes": 12940,
+      "sha256": "ccc892758a64dbcc4bc10f8251411de2e36636a87ac34d6635ba29ba370ef1d0"
+    },
+    "46": {
+      "name": "46_var_clap",
+      "bytes": 16442,
+      "sha256": "46e88dc1538ec2642a4cb86bcc96d51cb57d8aea5ea867b5caa91074f146349b"
+    },
+    "47": {
+      "name": "47_var_pop",
+      "bytes": 3444,
+      "sha256": "a57733e48bbcf37887f39b42d96b4928eb6869344d9605ea956a22ab66f4cc86"
+    },
+    "48": {
+      "name": "48_var_wood",
+      "bytes": 6164,
+      "sha256": "5f35027f2444efb293ba979031c5b2926e2f49112aa7a4250a7204947fcc4165"
+    },
+    "49": {
+      "name": "49_var_snap",
+      "bytes": 5306,
+      "sha256": "3d9ae0624d8b08b08822d451855c84a7fc01ea708c6c8b99d9203cdc7f71dd85"
+    },
+    "50": {
+      "name": "50_var_sepp",
+      "bytes": 6524,
+      "sha256": "4967fb751d3f4400c4791280d310179f1917740c14c3a016956b1cd64b50dc06"
+    },
+    "51": {
+      "name": "51_var_pow",
+      "bytes": 24520,
+      "sha256": "f1a4fe4899c2f5b5341a1d7a0a7eb815ee905226e32fbbe67a80677a682c1364"
+    },
+    "52": {
+      "name": "52_var_ah",
+      "bytes": 6610,
+      "sha256": "ecab350d0856057cefee8a18ee44b7b67dfafca09ada7a5f26bffe16d6ed0daa"
+    },
+    "53": {
+      "name": "53_var_rim",
+      "bytes": 2472,
+      "sha256": "4c980818166fecc07643a0ba3f94c651ce2f63b04ba61d54b73a9e489e8ccc5d"
+    },
+    "54": {
+      "name": "54_hat_cr78",
+      "bytes": 4588,
+      "sha256": "79f3d21734cd85b8bf15612f2a0c92370eb9bde2b9b3f874c60fbca388a715b7"
+    },
+    "55": {
+      "name": "55_hat_808",
+      "bytes": 18558,
+      "sha256": "34580ed74ebefc226921fae7a0e0ef6d240118a928542c771575c6ab8d717755"
+    },
+    "56": {
+      "name": "56_hat_maraca",
+      "bytes": 3704,
+      "sha256": "15af1582e0347cd07582d1e7fac4d9433c3fd751cf96be3f9f7f402aa7b3bcfd"
+    },
+    "57": {
+      "name": "57_hat_909_open",
+      "bytes": 37410,
+      "sha256": "51e591ab65a40cac734f220311f11e4827c903e5a99a7356cf4131738ceefee1"
+    },
+    "58": {
+      "name": "58_hat_shaker",
+      "bytes": 19354,
+      "sha256": "94f90f9974c0907be0ae3dab713b42d7eea7afa4046e71f03944a01cffd75467"
+    },
+    "59": {
+      "name": "59_hat_electro",
+      "bytes": 17758,
+      "sha256": "6aa7c9cfa9161f7b28e0538d7948519dfaa52ad1d9a0675c187bca433ff95bba"
+    },
+    "60": {
+      "name": "60_hat_second",
+      "bytes": 8382,
+      "sha256": "3ab8b378c21269352984bf02134c99dddf0de94ceb0f83fbb489a4507d2d2bb1"
+    },
+    "61": {
+      "name": "61_hat_backbone",
+      "bytes": 7732,
+      "sha256": "285c9a931e12024de03bd496d2e02d1a75895896b83e407247c344bcba4ef595"
+    }
+  }
+}

@@ -8,7 +8,8 @@
  */
 
 import { createTestRunner, setElState, REST_CENTER, REST_LOW } from '../../shared/js/test-runner.js';
-import { DRUM } from './device.js';
+import { DRUM, pausePolling, resumePolling } from './device.js';
+import { downloadSample, cancelDump } from './sds.js';
 import { initVisualizer } from './visualizer.js';
 import { initTone, setToneCC, muteTone } from './tone.js';
 import { CC_CONTROLS, NOTE_CONTROLS, STEP_LED_IDS, TRACK_STEP_MAP } from './controls.js';
@@ -46,9 +47,14 @@ const FINAL_PATTERN = { 1: [0], 2: [4], 3: [], 4: [2, 6] };
  *                ≥ PAD_VELOCITY_MIN (i.e. struck on the drum pad, not the sequencer)
  *   'sequencer' — passes once every one of the 32 steps has been seen both on and off,
  *                and the sequencer is left in FINAL_PATTERN
+ *   'samples'  — runs by itself once the firmware has answered: downloads every
+ *                factory sample over SDS (sds.js) and passes when each one matches
+ *                samples/factory-kit.json. Takes about 7 s, during which the DRUM
+ *                ignores its controls, so it comes first.
  */
 const TESTS = [
   { id: 'firmware',  label: 'Firmware version', type: 'firmware' },
+  { id: 'samples',   label: 'Factory samples',  type: 'samples' },
   { id: 'slider-1',   label: 'Slider 1',     type: 'cc', cc: 21, rest: REST_CENTER },
   { id: 'slider-2',   label: 'Slider 2',     type: 'cc', cc: 22, rest: REST_CENTER },
   { id: 'slider-3',   label: 'Slider 3',     type: 'cc', cc: 23, rest: REST_CENTER },
@@ -121,7 +127,31 @@ function finalPatternMatch(current) {
 const notesPassed = (t, m) =>
   m.notes.every(n => m.heard[n.note]) && m.up && m.down && (!t.rest || m.last === t.rest);
 
+// Slot results of the 'samples' test that are failures, with their label.
+const SAMPLE_FAILURES = { unreadable: 'missing or unreadable', wrong: 'wrong' };
+
+const samplesFailed = m => m.error !== null || Object.values(m.results).some(r => r in SAMPLE_FAILURES);
+
 const TYPES = {
+  samples: {
+    init: () => ({ total: 0, results: {}, error: null, done: false }),
+    passed: (t, m) => m.done && !samplesFailed(m),
+    fill: (t, m) => [0, m.total ? Object.keys(m.results).length / m.total : 0],
+    render: (t, m, li) => li.classList.toggle('failed', samplesFailed(m)),
+    detail: (t, m) => {
+      if (m.error) return m.error;
+      if (!m.total) return '';
+      const checked = Object.keys(m.results).length;
+      const parts = [`${checked} / ${m.total}${m.done && !samplesFailed(m) ? ' ✓' : ''}`];
+      for (const [result, label] of Object.entries(SAMPLE_FAILURES)) {
+        const slots = Object.keys(m.results).filter(slot => m.results[slot] === result);
+        if (slots.length) parts.push(`${slots.length} ${label}: ${slots.join(', ')}`);
+      }
+      if (!m.done && !samplesFailed(m)) parts.push('checking — hands off');
+      return parts.join('   ·   ');
+    },
+  },
+
   notes: {
     init: t => {
       const notes = trackNotes(t.track);
@@ -204,6 +234,63 @@ const TYPES = {
 };
 
 // ---------------------------------------------------------------------------
+// Factory sample check
+// ---------------------------------------------------------------------------
+
+let factoryKit = null;
+
+async function loadFactoryKit() {
+  if (!factoryKit) {
+    const res = await fetch(new URL('../samples/factory-kit.json', import.meta.url));
+    if (!res.ok) throw new Error(`factory-kit.json: HTTP ${res.status}`);
+    factoryKit = (await res.json()).slots;
+  }
+  return factoryKit;
+}
+
+async function sha256(bytes) {
+  if (!crypto.subtle) throw new Error('needs a secure context (https or localhost)');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Download and check every factory sample, once per connection. `signal`
+ * aborts when the DRUM is unplugged (or another one plugged in); the check
+ * then stops without touching the next connection's DRUM or test state.
+ */
+async function checkSamples(runner, signal) {
+  const isCurrent = () => !signal.aborted;
+  const state = () => runner.each('samples').map(([, m]) => m);
+  pausePolling();
+  try {
+    const kit = await loadFactoryKit();
+    for (const m of state()) m.total = Object.keys(kit).length;
+    runner.render();
+    cancelDump(); // a dump a reloaded page left running would refuse the first request
+    for (const [slot, want] of Object.entries(kit)) {
+      if (!isCurrent()) return;
+      const pcm = await downloadSample(Number(slot), signal);
+      const result = pcm === null ? 'unreadable'
+        : pcm.length === want.bytes && await sha256(pcm) === want.sha256 ? 'ok' : 'wrong';
+      if (!isCurrent()) return;
+      for (const m of state()) m.results[slot] = result;
+      runner.render();
+    }
+    for (const m of state()) m.done = true;
+  } catch (err) {
+    if (!isCurrent()) return;
+    console.error('sample check:', err);
+    for (const m of state()) m.error = err.message;
+  } finally {
+    if (isCurrent()) {
+      runner.render();
+      resumePolling();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 
 function start({ statusEl, listEl, visualizationEl }) {
   initVisualizer();
@@ -221,6 +308,22 @@ function start({ statusEl, listEl, visualizationEl }) {
 
   document.addEventListener('midi-cc', e => {
     if (e.detail.cc === TONE_PITCH_CC) setToneCC(e.detail.value);
+  });
+
+  // One sample check per connection, started once the firmware has answered.
+  let connection = new AbortController();
+  let checked = false;
+  const nextConnection = () => {
+    connection.abort();
+    connection = new AbortController();
+    checked = false;
+  };
+  document.addEventListener('midi-connected', nextConnection);
+  document.addEventListener('midi-disconnected', nextConnection);
+  document.addEventListener('midi-firmware-version', () => {
+    if (checked) return;
+    checked = true;
+    checkSamples(runner, connection.signal);
   });
 
   document.addEventListener('midi-note-on', e => {
